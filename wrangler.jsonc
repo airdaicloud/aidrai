@@ -6,19 +6,7 @@
     "html_handling": "auto-trailing-slash",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*",
-      "/en/background-remover",
-      "/en/background-remover/*",
-      "/en/image-upscaler",
-      "/en/image-upscaler/*",
-      "/ar/background-remover",
-      "/ar/background-remover/*",
-      "/ar/image-upscaler",
-      "/ar/image-upscaler/*",
-      "/fr/background-remover",
-      "/fr/background-remover/*",
-      "/fr/image-upscaler",
-      "/fr/image-upscaler/*"
+      "/api/*"
     ]
   },
   "main": "worker/index.js",
@@ -46,5 +34,8 @@
       "enabled": true,
       "invocation_logs": false
     }
+  },
+  "images": {
+    "binding": "IMAGES"
   }
 }

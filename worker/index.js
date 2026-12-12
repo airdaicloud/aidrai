@@ -19,7 +19,7 @@ function json(value,status=200){const h=headers();h.set("Content-Type","applicat
 function redirect(location,cookies=[]){const h=headers();h.set("Location",location);for(const c of cookies)h.append("Set-Cookie",c);return new Response(null,{status:303,headers:h});}
 async function handle(request,env){
  const u=new URL(request.url),p=u.pathname;
- if(!p.startsWith("/api/")){const res=await env.ASSETS.fetch(request);if(/^\/(en|ar|fr)\/(background-remover|image-upscaler)(\/|\/index\.html)?$/.test(p)&&res.headers.get("Content-Type")?.includes("text/html")){const h=new Headers(res.headers);h.set("Content-Security-Policy","default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.xethub.hf.co; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");return new Response(res.body,{status:res.status,headers:h});}return res;}
+ if(!p.startsWith("/api/"))return env.ASSETS.fetch(request);
  if(u.origin!==origin)return json({error:"Use aidrai.com"},400);
  if(p==="/api/auth/session"&&request.method==="GET"){
   if(!configured(env))return json({configured:false,authenticated:false});
@@ -64,6 +64,7 @@ async function handle(request,env){
   if(!s)return json({error:"Sign in required"},401);
   if(!env.AI||!env.AI_QUOTA)return json({error:"AI setup incomplete"},503);
   if(p==="/api/ai/status"&&request.method==="GET"){const r=await env.AI_QUOTA.get(env.AI_QUOTA.idFromName("global")).fetch("https://quota/status",{method:"POST",body:JSON.stringify({sub:s.sub})});return json({...await r.json(),speechEnabled:true},r.status);}
+  if(p==="/api/ai/transform"&&request.method==="POST")return transformImage(request,env,s,u);
   if(!["/api/ai/text","/api/ai/image"].includes(p)||request.method!=="POST")return json({error:"Not found"},404);
   if(request.headers.get("Origin")!==origin||!request.headers.get("Content-Type")?.startsWith("application/json"))return json({error:"Forbidden"},403);
   const reader=request.body?.getReader();if(!reader)return json({error:"Invalid request"},400);
@@ -138,4 +139,27 @@ async function generateImage(env,s,body,bytes){
   const b=atob(result.image.slice(0,16));if(b.charCodeAt(0)!==255||b.charCodeAt(1)!==216){error="invalid_image";throw Error();}
   return json({image:result.image,remaining:limits.remaining});
  }catch{const refund=await ledger.fetch("https://quota/refund",{method:"POST",body:JSON.stringify({sub:s.sub,id:limits.id,day:limits.day})});const balance=await refund.json();return json({error,remaining:balance.remaining},error==="prompt_not_allowed"?400:503);}
+}
+
+async function transformImage(request,env,s,u){
+ if(!env.IMAGES)return json({error:"images_binding_missing"},503);
+ if(request.headers.get("Origin")!==origin)return json({error:"Forbidden"},403);
+ const mode=u.searchParams.get("mode"),scale=Number(u.searchParams.get("scale")||2);
+ if(!["background","upscale"].includes(mode)||![2,4].includes(scale)||!["image/jpeg","image/png","image/webp"].includes(request.headers.get("Content-Type")))return json({error:"invalid_image"},400);
+ const reader=request.body?.getReader();if(!reader)return json({error:"invalid_image"},400);
+ const parts=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>5000000){await reader.cancel();return json({error:"image_too_large"},413);}parts.push(value);}
+ if(size<16)return json({error:"invalid_image"},400);
+ const blob=new Blob(parts,{type:request.headers.get("Content-Type")});
+ const ledger=env.AI_QUOTA.get(env.AI_QUOTA.idFromName("global")),q=await ledger.fetch("https://quota/reserve",{method:"POST",body:JSON.stringify({sub:s.sub})});if(!q.ok)return q;const limits=await q.json();
+ let error="transform_failed";
+ try{
+  const info=await env.IMAGES.info(blob.stream());
+  if(!Number.isInteger(info.width)||!Number.isInteger(info.height)||info.width<1||info.height<1||info.width*info.height>12000000){error="invalid_dimensions";throw Error();}
+  let options={segment:"foreground"};
+  if(mode==="upscale"){if(info.width*scale>4096||info.height*scale>4096||info.width*info.height*scale*scale>16000000){error="invalid_dimensions";throw Error();}options={width:info.width*scale,height:info.height*scale,fit:{mode:"contain",upscale:"generate"}};}
+  const output=await env.IMAGES.input(blob.stream()).transform(options).output({format:"image/png"});
+  const response=output.response();
+  if(!response.ok||!response.headers.get("Content-Type")?.startsWith("image/png")||!response.body)throw Error();
+  const h=headers();h.set("Content-Type","image/png");h.set("X-AidrAI-Credits",String(limits.remaining));return new Response(response.body,{headers:h});
+ }catch(e){console.warn("Images transform failed",{mode,code:typeof e?.code==="number"?e.code:0});const refund=await ledger.fetch("https://quota/refund",{method:"POST",body:JSON.stringify({sub:s.sub,id:limits.id,day:limits.day})});const balance=await refund.json();return json({error,remaining:balance.remaining},error==="invalid_dimensions"?400:503);}
 }
