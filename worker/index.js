@@ -151,15 +151,17 @@ async function transformImage(request,env,s,u){
  if(size<16)return json({error:"invalid_image"},400);
  const blob=new Blob(parts,{type:request.headers.get("Content-Type")});
  const ledger=env.AI_QUOTA.get(env.AI_QUOTA.idFromName("global")),q=await ledger.fetch("https://quota/reserve",{method:"POST",body:JSON.stringify({sub:s.sub})});if(!q.ok)return q;const limits=await q.json();
- let error="transform_failed";
+ let error="transform_failed",stage="info",providerCode=null;
  try{
   const info=await env.IMAGES.info(blob.stream());
   if(!Number.isInteger(info.width)||!Number.isInteger(info.height)||info.width<1||info.height<1||info.width*info.height>12000000){error="invalid_dimensions";throw Error();}
   let options={segment:"foreground"};
   if(mode==="upscale"){if(info.width*scale>4096||info.height*scale>4096||info.width*info.height*scale*scale>16000000){error="invalid_dimensions";throw Error();}options={width:info.width*scale,height:info.height*scale,fit:{mode:"contain",upscale:"generate"}};}
-  const output=await env.IMAGES.input(blob.stream()).transform(options).output({format:"image/png"});
+  stage="transform";
+  const output=await env.IMAGES.input(blob.stream()).transform({...options,metadata:"none"}).output({format:"image/png",anim:false});
+  stage="response";
   const response=output.response();
-  if(!response.ok||!response.headers.get("Content-Type")?.startsWith("image/png")||!response.body)throw Error();
+  if(!response.ok||!response.headers.get("Content-Type")?.startsWith("image/png")||!response.body){const m=response.headers.get("Cf-Resized")?.match(/err=(\d{4})/);providerCode=m?Number(m[1]):null;throw Error();}
   const h=headers();h.set("Content-Type","image/png");h.set("X-AidrAI-Credits",String(limits.remaining));return new Response(response.body,{headers:h});
- }catch(e){console.warn("Images transform failed",{mode,code:typeof e?.code==="number"?e.code:0});const refund=await ledger.fetch("https://quota/refund",{method:"POST",body:JSON.stringify({sub:s.sub,id:limits.id,day:limits.day})});const balance=await refund.json();return json({error,remaining:balance.remaining},error==="invalid_dimensions"?400:503);}
+ }catch(e){providerCode=providerCode??(Number.isInteger(Number(e?.code))&&Number(e.code)>=9000&&Number(e.code)<=9999?Number(e.code):null);console.warn("Images transform failed",{mode,stage,code:providerCode});const refund=await ledger.fetch("https://quota/refund",{method:"POST",body:JSON.stringify({sub:s.sub,id:limits.id,day:limits.day})});const balance=await refund.json();return json({error,stage,providerCode,remaining:balance.remaining},error==="invalid_dimensions"?400:503);}
 }
