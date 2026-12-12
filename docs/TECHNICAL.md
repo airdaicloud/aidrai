@@ -7,3 +7,5 @@ Cloudflare Workers + static assets, GitHub main, bindings AI, IMAGES, AI_QUOTA, 
 Transfer checklist: domain registrar, repository, buyer-owned hosting and OAuth configuration, rotated secrets, DNS, billing, license review (including LAME/LGPL), privacy and lawful data handling. Verify before revoking seller access. Do not transfer personal Google accounts or private user records indiscriminately.
 
 Analytics: no measurement ID supplied; no tracking enabled by this update. Review consent/privacy before activating GA4. Search Console DNS verification requires owner access.
+
+GA4 update: measurement ID G-DHWRE7FD19 configured through opt-in analytics loader. No tag request before consent; ads disabled in client configuration. Owner must verify enhanced measurement is off, review consent/legal requirements, data retention, and test Realtime after deployment. Search Console still pending.
