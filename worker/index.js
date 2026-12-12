@@ -58,6 +58,20 @@ async function handle(request,env){
   if(request.headers.get("Origin")!==origin)return json({error:"Forbidden"},403);
   return redirect(studio(u.searchParams.get("lang")),[cookie(session,"",0),cookie(flow,"",0)]);
  }
+ if(p==="/api/syncx/community"){
+  if(!configured(env)||!env.AI_QUOTA)return json({error:"Unavailable"},503);
+  const user=await open(read(request,session),env,"session");if(!user)return json({error:"Sign in required"},401);
+  let action="list",value=null;
+  if(request.method==="POST"){
+   if(request.headers.get("Origin")!==origin||!request.headers.get("Content-Type")?.startsWith("application/json"))return json({error:"Forbidden"},403);
+   const reader=request.body?.getReader();if(!reader)return json({error:"Invalid"},400);
+   let size=0,raw="";const d=new TextDecoder();while(true){const {done,value:v}=await reader.read();if(done)break;size+=v.length;if(size>512){await reader.cancel();return json({error:"Too large"},413)}raw+=d.decode(v,{stream:true})}raw+=d.decode();
+   try{const b=JSON.parse(raw);action=b.action;value=b.value}catch{return json({error:"Invalid"},400)}
+   if(action==="post"? !SYNCX_REACTIONS.includes(value): !["block","report"].includes(action)||typeof value!=="string"||!/^[0-9a-f-]{36}$/.test(value))return json({error:"Invalid"},400);
+  }else if(request.method!=="GET")return json({error:"Method not allowed"},405);
+  const sub=b64(new Uint8Array(await crypto.subtle.sign("HMAC",await key(env),enc.encode("syncx-community:"+user.sub))));
+  return env.AI_QUOTA.get(env.AI_QUOTA.idFromName("syncx-community-v1")).fetch("https://quota/syncx-community",{method:"POST",body:JSON.stringify({sub,action,value})});
+ }
  if(p==="/api/syncx/card"){
   if(!configured(env)||!env.AI_QUOTA)return json({error:"Storage unavailable"},503);
   const user=await open(read(request,session),env,"session");
@@ -120,6 +134,7 @@ export class AIQuota {
  constructor(ctx){this.ctx=ctx;}
  async fetch(request){
   const p=new URL(request.url).pathname;
+  if(p==="/syncx-community")return communityAction(this.ctx,await request.json());
   if(p==="/syncx-card"){
    if(request.method==="GET")return json({scores:(await this.ctx.storage.get("syncx-card"))??null});
    if(request.method==="DELETE"){await this.ctx.storage.delete("syncx-card");return json({scores:null});}
@@ -191,3 +206,25 @@ async function transformImage(request,env,s,u){
 }
 
 function validSyncxScores(a){return Array.isArray(a)&&a.length===6&&a.every(n=>[0,13,25,38,50,63,75,88,100].includes(n));}
+
+const SYNCX_REACTIONS=["hello","welcome","great","thanks","creative","music","games","learning","goodday"];
+async function communityAction(ctx,{sub,action,value}){
+ if(typeof sub!=="string"||sub.length!==43)return json({error:"Invalid"},400);
+ const now=Date.now(),day=new Date(now).toISOString().slice(0,10);
+ return ctx.storage.transaction(async tx=>{
+  let state=await tx.get("community");if(!state||state.day!==day)state={day,posts:[],users:{},total:0};
+  const k="u:"+sub;let user=state.users[k];
+  if(action!=="list"&&!user){if(Object.keys(state.users).length>=500)return json({error:"Room capacity"},429);user=state.users[k]={last:0,count:0,blocks:[],reports:[]};}
+  if(action==="post"){
+   if(!SYNCX_REACTIONS.includes(value))return json({error:"Invalid"},400);
+   if(now-user.last<15000||user.count>=12||state.total>=1000)return json({error:"Rate limit"},429);
+   user.last=now;user.count++;state.total++;state.posts.push({id:crypto.randomUUID(),author:sub,value,time:now,hidden:false});state.posts=state.posts.slice(-100);
+  }else if(action==="block"||action==="report"){
+   const p=state.posts.find(p=>p.id===value);if(!p||p.author===sub)return json({error:"Invalid"},400);
+   if(action==="block"){if(!user.blocks.includes(p.author)){if(user.blocks.length>=100)return json({error:"Limit"},429);user.blocks.push(p.author)}}
+   else if(!user.reports.includes(p.id)){if(user.reports.length>=30)return json({error:"Limit"},429);user.reports.push(p.id);p.hidden=true;}
+  }else if(action!=="list")return json({error:"Invalid"},400);
+  if(action!=="list")await tx.put("community",state);
+  return json({posts:state.posts.filter(p=>!p.hidden&&!user?.blocks.includes(p.author)).map(p=>({id:p.id,value:p.value,time:p.time,mine:p.author===sub}))});
+ });
+}
