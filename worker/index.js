@@ -12,7 +12,7 @@ const cookie=(name,value,age)=>name+"="+value+"; Path=/; Secure; HttpOnly; SameS
 const read=(request,name)=>request.headers.get("Cookie")?.split(/;\s*/).find(x=>x.startsWith(name+"="))?.slice(name.length+1);
 const lang=l=>["ar","fr","en"].includes(l)?l:"en";
 const studio=l=>"/"+lang(l)+"/studio-ai/";
-const allowedNext=n=>["chat","dashboard","content-writer","text-summarizer","speech-to-text","image-generator","background-remover","image-upscaler"].includes(n)?n:"studio-ai";
+const allowedNext=n=>["syncx","chat","dashboard","content-writer","text-summarizer","speech-to-text","image-generator","background-remover","image-upscaler"].includes(n)?n:"studio-ai";
 const configured=env=>!!(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET&&env.SESSION_SECRET?.length>=32);
 function headers(){return new Headers({"Cache-Control":"no-store, private","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"});}
 function json(value,status=200){const h=headers();h.set("Content-Type","application/json; charset=utf-8");return new Response(JSON.stringify(value),{status,headers:h});}
