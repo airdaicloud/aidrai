@@ -8,3 +8,11 @@ body{background:var(--bg);min-height:100vh}header{background:var(--surface)}.nav
 @media(max-width:700px){.v2hero{grid-template-columns:1fr;gap:25px;padding:32px 0 24px}.hero-copy h1{font-size:clamp(2.45rem,8.7vw,3.6rem)}.hero-display{transform:none!important;padding:15px}.display-stat strong{font-size:45px}.display-grid>div{min-height:68px;flex-direction:row;align-items:center}.feature-strip{grid-template-columns:1fr;gap:0;padding:12px 0}.feature-strip>div{padding:7px 4px}.feature-strip p{margin:2px 0}.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.catalog-link{padding:15px;min-height:200px}.catalog-link h3{font-size:15px}.catalog-link p{font-size:12.5px}.favorite-button{top:6px;inset-inline-end:6px}.quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-links a{font-size:12px;padding:10px;gap:7px}.nav{padding-block:12px;min-height:65px}.nav nav{gap:10px}.split-workspace{grid-template-columns:1fr}.workspace{padding:16px}.catalog{margin-top:30px}.hero-actions{gap:12px}.quick-section{margin-top:24px}}
 @media(max-width:340px){.catalog-grid,.quick-links{grid-template-columns:1fr}.display-grid{grid-template-columns:1fr}.catalog-link{min-height:155px}}
 @media(prefers-reduced-motion:reduce){.catalog-card:hover{transform:none}}
+
+/* AidrAI approved logo, vector optimized from the original artwork. */
+:root{--aidrai-brand-image:url('/assets/logo-dark.svg')}
+html[data-theme="light"]{--aidrai-brand-image:url('/assets/logo-light.svg')}
+header .brand,footer .brand,footer>a[href="/"]:first-child,footer>a[href="/ar/"]:first-child,footer>a[href="/fr/"]:first-child{display:inline-flex;flex-shrink:0;align-items:center;justify-content:flex-start;width:clamp(132px,18vw,174px);height:52px;background:var(--aidrai-brand-image) center/contain no-repeat;font-size:0!important;letter-spacing:0;gap:0;color:transparent!important;direction:ltr}
+header .brand>span,footer .brand>span{display:none!important}
+footer .brand,footer>a[href="/"]:first-child,footer>a[href="/ar/"]:first-child,footer>a[href="/fr/"]:first-child{width:120px;height:36px}
+@media(max-width:480px){header .brand{width:140px;height:44px}}
