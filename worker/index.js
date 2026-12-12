@@ -58,9 +58,27 @@ async function handle(request,env){
   if(request.headers.get("Origin")!==origin)return json({error:"Forbidden"},403);
   return redirect(studio(u.searchParams.get("lang")),[cookie(session,"",0),cookie(flow,"",0)]);
  }
+ if(p==="/api/syncx/age"){
+  if(!configured(env)||!env.AI_QUOTA)return json({error:"Unavailable"},503);
+  const user=await open(read(request,session),env,"session");if(!user)return json({error:"Sign in required"},401);
+  const store=env.AI_QUOTA.get(env.AI_QUOTA.idFromName("syncx-age:"+user.sub));
+  if(request.method==="GET")return store.fetch("https://quota/syncx-age");
+  if(request.method!=="POST")return json({error:"Method not allowed"},405);
+  if(request.headers.get("Origin")!==origin||!request.headers.get("Content-Type")?.startsWith("application/json"))return json({error:"Forbidden"},403);
+  const reader=request.body?.getReader();if(!reader)return json({error:"Invalid"},400);
+  let raw="",bytes=0;const decoder=new TextDecoder();while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>128){await reader.cancel();return json({error:"Too large"},413)}raw+=decoder.decode(value,{stream:true})}raw+=decoder.decode();
+  let body;try{body=JSON.parse(raw)}catch{return json({error:"Invalid"},400)}
+  if(!["under13","teen","adult","undisclosed"].includes(body?.band))return json({error:"Invalid age band"},400);
+  return store.fetch("https://quota/syncx-age",{method:"POST",body:JSON.stringify({band:body.band})});
+ }
  if(p==="/api/syncx/community"){
   if(!configured(env)||!env.AI_QUOTA)return json({error:"Unavailable"},503);
   const user=await open(read(request,session),env,"session");if(!user)return json({error:"Sign in required"},401);
+  const ageResponse=await env.AI_QUOTA.get(env.AI_QUOTA.idFromName("syncx-age:"+user.sub)).fetch("https://quota/syncx-age");
+  if(!ageResponse.ok)return json({error:"Age status unavailable"},503);
+  const age=await ageResponse.json();
+  if(!["teen","adult","undisclosed"].includes(age.band))return json({error:"age_gate_required"},403);
+  // Self-declaration is not verification. All accounts remain preset-only.
   let action="list",value=null;
   if(request.method==="POST"){
    if(request.headers.get("Origin")!==origin||!request.headers.get("Content-Type")?.startsWith("application/json"))return json({error:"Forbidden"},403);
@@ -70,7 +88,7 @@ async function handle(request,env){
    if(action==="post"? !SYNCX_REACTIONS.includes(value): !["block","report"].includes(action)||typeof value!=="string"||!/^[0-9a-f-]{36}$/.test(value))return json({error:"Invalid"},400);
   }else if(request.method!=="GET")return json({error:"Method not allowed"},405);
   const sub=b64(new Uint8Array(await crypto.subtle.sign("HMAC",await key(env),enc.encode("syncx-community:"+user.sub))));
-  return env.AI_QUOTA.get(env.AI_QUOTA.idFromName("syncx-community-v1")).fetch("https://quota/syncx-community",{method:"POST",body:JSON.stringify({sub,action,value})});
+  return env.AI_QUOTA.get(env.AI_QUOTA.idFromName("syncx-community-v2:"+age.band)).fetch("https://quota/syncx-community",{method:"POST",body:JSON.stringify({sub,action,value})});
  }
  if(p==="/api/syncx/card"){
   if(!configured(env)||!env.AI_QUOTA)return json({error:"Storage unavailable"},503);
@@ -134,6 +152,12 @@ export class AIQuota {
  constructor(ctx){this.ctx=ctx;}
  async fetch(request){
   const p=new URL(request.url).pathname;
+  if(p==="/syncx-age"){
+   if(request.method==="GET"){const band=await this.ctx.storage.get("age-band");return json({band:band??null,verified:false,freeTextAllowed:false});}
+   if(request.method!=="POST")return json({error:"Method not allowed"},405);
+   const {band}=await request.json();if(!["under13","teen","adult","undisclosed"].includes(band))return json({error:"Invalid age band"},400);
+   return this.ctx.storage.transaction(async tx=>{const existing=await tx.get("age-band");if(existing&&existing!==band)return json({error:"Age band already set"},409);if(!existing)await tx.put("age-band",band);return json({band:existing??band,verified:false,freeTextAllowed:false});});
+  }
   if(p==="/syncx-community")return communityAction(this.ctx,await request.json());
   if(p==="/syncx-card"){
    if(request.method==="GET")return json({scores:(await this.ctx.storage.get("syncx-card"))??null});
