@@ -9,5 +9,24 @@
       "/api/*"
     ]
   },
-  "main": "worker/index.js"
+  "main": "worker/index.js",
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AI_QUOTA",
+        "class_name": "AIQuota"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "ai-quota-v1",
+      "new_sqlite_classes": [
+        "AIQuota"
+      ]
+    }
+  ]
 }
