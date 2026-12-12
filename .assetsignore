@@ -1,0 +1,13 @@
+/*
+!/index.html
+!/favicon.svg
+!/robots.txt
+!/sitemap.xml
+!/_headers
+!/assets/
+!/en/
+!/fr/
+!/ar/
+**/.git
+**/.env*
+**/node_modules

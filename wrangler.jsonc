@@ -1,0 +1,8 @@
+{
+  "name": "aidrai",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash"
+  }
+}
