@@ -23,3 +23,9 @@ Manual browser checks still required: upload sample JPEG/PNG/WebP; verify output
 No third-party bundled assets or external libraries. No public open-source license has been selected; repository visibility is not itself a license. Do not add secrets or paid services without approval.
 
 Cloudflare Workers static assets are configured in `wrangler.jsonc`; the connected Git repository deploys using `npx wrangler deploy`.
+
+## AI Studio authentication (phase 1)
+
+Seven planned AI tools are listed in EN/FR/AR. No inference models, credits or payment processing are enabled. Existing tools remain public. The Worker protects all /api/ai/* routes and returns 401 without a valid session (503 until configured). Do not enable inference until server-side quotas, abuse protection, model licenses, moderation and updated privacy disclosures are reviewed.
+
+Create a Google OAuth web client for the production origin https://aidrai.com, callback https://aidrai.com/api/auth/callback, and configure GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and SESSION_SECRET (at least 32 random bytes of entropy, encoded as a string) as Cloudflare Worker secrets via the dashboard. Never commit secrets. Use a separate client and origin for staging. Google OAuth state and PKCE are used; sessions are signed, HttpOnly and Secure, expire after 8 hours, and contain only the Google subject identifier. Sign-out clears the browser cookie; centralized revocation is not yet implemented. No credentials were provisioned by this commit. Test OAuth end-to-end, including invalid state, expired sessions and logout, before enabling inference. The existing static assets ignore list excludes worker/.
