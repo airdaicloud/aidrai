@@ -58,6 +58,23 @@ async function handle(request,env){
   if(request.headers.get("Origin")!==origin)return json({error:"Forbidden"},403);
   return redirect(studio(u.searchParams.get("lang")),[cookie(session,"",0),cookie(flow,"",0)]);
  }
+ if(p==="/api/syncx/card"){
+  if(!configured(env)||!env.AI_QUOTA)return json({error:"Storage unavailable"},503);
+  const user=await open(read(request,session),env,"session");
+  if(!user)return json({error:"Sign in required"},401);
+  const store=env.AI_QUOTA.get(env.AI_QUOTA.idFromName("syncx-card:"+user.sub));
+  if(request.method==="GET")return store.fetch("https://quota/syncx-card");
+  if(!["PUT","DELETE"].includes(request.method))return json({error:"Method not allowed"},405);
+  if(request.headers.get("Origin")!==origin)return json({error:"Forbidden"},403);
+  if(request.method==="DELETE")return store.fetch("https://quota/syncx-card",{method:"DELETE"});
+  if(!request.headers.get("Content-Type")?.startsWith("application/json"))return json({error:"Invalid content type"},400);
+  const reader=request.body?.getReader();if(!reader)return json({error:"Invalid input"},400);
+  let bytes=0,raw="";const decoder=new TextDecoder();
+  while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>512){await reader.cancel();return json({error:"Input too large"},413);}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();
+  let body;try{body=JSON.parse(raw);}catch{return json({error:"Invalid input"},400);}
+  if(!validSyncxScores(body?.scores))return json({error:"Invalid scores"},400);
+  return store.fetch("https://quota/syncx-card",{method:"PUT",body:JSON.stringify({scores:body.scores})});
+ }
  if(p.startsWith("/api/ai/")){
   if(!configured(env))return json({error:"Authentication not configured"},503);
   const s=await open(read(request,session),env,"session");
@@ -102,7 +119,14 @@ export default {async fetch(request,env){try{return await handle(request,env);}c
 export class AIQuota {
  constructor(ctx){this.ctx=ctx;}
  async fetch(request){
-  const p=new URL(request.url).pathname;const {sub,id,day:reservedDay,kind}=await request.json();
+  const p=new URL(request.url).pathname;
+  if(p==="/syncx-card"){
+   if(request.method==="GET")return json({scores:(await this.ctx.storage.get("syncx-card"))??null});
+   if(request.method==="DELETE"){await this.ctx.storage.delete("syncx-card");return json({scores:null});}
+   if(request.method==="PUT"){const b=await request.json();if(!validSyncxScores(b?.scores))return json({error:"Invalid scores"},400);await this.ctx.storage.put("syncx-card",b.scores);return json({scores:b.scores});}
+   return json({error:"Method not allowed"},405);
+  }
+  const {sub,id,day:reservedDay,kind}=await request.json();
   if(typeof sub!=="string"||!sub||sub.length>256)return json({error:"Invalid account"},400);
   const day=new Date().toISOString().slice(0,10);
   return this.ctx.storage.transaction(async tx=>{
@@ -165,3 +189,5 @@ async function transformImage(request,env,s,u){
   const h=headers();h.set("Content-Type","image/png");h.set("X-AidrAI-Credits",String(limits.remaining));return new Response(response.body,{headers:h});
  }catch(e){providerCode=providerCode??(Number.isInteger(Number(e?.code))&&Number(e.code)>=9000&&Number(e.code)<=9999?Number(e.code):null);console.warn("Images transform failed",{mode,stage,code:providerCode});const refund=await ledger.fetch("https://quota/refund",{method:"POST",body:JSON.stringify({sub:s.sub,id:limits.id,day:limits.day})});const balance=await refund.json();return json({error,stage,providerCode,remaining:balance.remaining},error==="invalid_dimensions"?400:503);}
 }
+
+function validSyncxScores(a){return Array.isArray(a)&&a.length===6&&a.every(n=>[0,13,25,38,50,63,75,88,100].includes(n));}
