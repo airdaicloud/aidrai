@@ -201,3 +201,5 @@ function initV2(){
  $("v2-download")?.addEventListener("click",()=>{const ext=slug==="json-to-csv"?"csv":slug==="csv-to-json"||slug==="json-formatter"?"json":"txt",mime=ext==="csv"?"text/csv":ext==="json"?"application/json":"text/plain";const url=URL.createObjectURL(new Blob([$("v2-output").value],{type:mime+";charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="aidrai-"+slug+"."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);});
 }
 initV2();
+
+;(()=>{if(document.querySelector('script[data-aidrai-account]'))return;const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/account.css?v=1';document.head.append(css);const s=document.createElement('script');s.src='/assets/account.js?v=1';s.dataset.aidraiAccount='1';document.head.append(s);})();

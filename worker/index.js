@@ -12,6 +12,7 @@ const cookie=(name,value,age)=>name+"="+value+"; Path=/; Secure; HttpOnly; SameS
 const read=(request,name)=>request.headers.get("Cookie")?.split(/;\s*/).find(x=>x.startsWith(name+"="))?.slice(name.length+1);
 const lang=l=>["ar","fr","en"].includes(l)?l:"en";
 const studio=l=>"/"+lang(l)+"/studio-ai/";
+const allowedNext=n=>["chat","dashboard","content-writer","text-summarizer","speech-to-text","image-generator","background-remover","image-upscaler"].includes(n)?n:"studio-ai";
 const configured=env=>!!(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET&&env.SESSION_SECRET?.length>=32);
 function headers(){return new Headers({"Cache-Control":"no-store, private","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"});}
 function json(value,status=200){const h=headers();h.set("Content-Type","application/json; charset=utf-8");return new Response(JSON.stringify(value),{status,headers:h});}
@@ -28,7 +29,7 @@ async function handle(request,env){
   const l=lang(u.searchParams.get("lang"));
   if(!configured(env))return redirect(studio(l)+"?status=setup");
   const state=random(),verifier=random(),challenge=b64(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(verifier))));
-  const f=await seal({kind:"flow",state,verifier,lang:l,next:u.searchParams.get("next")==="chat"?"chat":"studio",exp:Date.now()+600000},env);
+  const f=await seal({kind:"flow",state,verifier,lang:l,next:allowedNext(u.searchParams.get("next")),exp:Date.now()+600000},env);
   const google=new URL("https://accounts.google.com/o/oauth2/v2/auth");
   google.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID.trim(),redirect_uri:origin+"/api/auth/callback",response_type:"code",scope:"openid",state,code_challenge:challenge,code_challenge_method:"S256",prompt:"select_account"}).toString();
   return redirect(google.href,[cookie(flow,f,600)]);
@@ -50,7 +51,7 @@ async function handle(request,env){
    if(!user.ok)return fail("userinfo");const profile=await user.json();
    if(typeof profile.sub!=="string"||!profile.sub||profile.sub.length>256)throw Error("subject");
    const s=await seal({kind:"session",sub:profile.sub,exp:Date.now()+28800000},env);
-   return redirect(f.next==="chat"?"/"+lang(f.lang)+"/chat/":studio(f.lang),[clear,cookie(session,s,28800)]);
+   return redirect("/"+lang(f.lang)+"/"+allowedNext(f.next)+"/",[clear,cookie(session,s,28800)]);
   }catch{return fail("server_error");}
  }
  if(p==="/api/auth/logout"&&request.method==="POST"){
