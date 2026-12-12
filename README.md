@@ -39,3 +39,5 @@ Text AI update: uses Gemma 4 26B A4B; accepts chat-completion response shape. Fa
 ## Dedicated Chat
 
 Localized /en/chat/, /ar/chat/, /fr/chat/ interfaces. Chat history is retained in tab memory only and up to three previous exchanges (6,500 characters) are sent with each new message. The existing daily quota is shared across tools. No persistent cloud conversation history or streaming is implemented. Privacy policy retains provider disclosure. Browser and live inference tests required.
+
+Dedicated multilingual workspaces for writer, summarizer and WAV transcription. Image tools have explicitly labeled coming-soon pages; no inference or credit charges for these. Existing API and limits unchanged. Browser and live tests pending.
