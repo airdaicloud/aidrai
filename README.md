@@ -35,3 +35,7 @@ Create a Google OAuth web client for the production origin https://aidrai.com, c
 Workers AI binding AI and SQLite Durable Object AI_QUOTA are declared in Wrangler. Five attempts per Google account, 40 per site daily (UTC), 2,000 characters input and 350 output tokens. Failed inference attempts count to prevent abuse. Keep the Workers account on Free; limits do not guarantee account-wide billing ceilings on paid plans. The other four AI tools remain disabled. Test deployment, authentication, model availability, quota concurrency and content safety before public launch. No payment or purchased credits.
 
 Text AI update: uses Gemma 4 26B A4B; accepts chat-completion response shape. Failed inference refunds personal credits, but counts toward global attempt cap (40/day). Existing daily usage remains intact. Deployment and live model tests required.
+
+## Dedicated Chat
+
+Localized /en/chat/, /ar/chat/, /fr/chat/ interfaces. Chat history is retained in tab memory only and up to three previous exchanges (6,500 characters) are sent with each new message. The existing daily quota is shared across tools. No persistent cloud conversation history or streaming is implemented. Privacy policy retains provider disclosure. Browser and live inference tests required.
