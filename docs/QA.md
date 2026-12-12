@@ -1,0 +1,63 @@
+# Release QA
+
+Static syntax results (2026-12-12), not live runtime verification:
+- app: PASS
+- studio: PASS
+- mp3-tools: PASS
+- ai: PASS
+- chat: PASS
+- pro-tools: PASS
+- image-tools: PASS
+- account: PASS
+- worker: PASS (module exports normalized)
+
+Manual checks pending on desktop/mobile, EN/AR/FR: valid and invalid inputs, results, copy/download where applicable.
+- [ ] image-compressor
+- [ ] image-converter
+- [ ] image-resizer
+- [ ] thumbnail-maker
+- [ ] image-info
+- [ ] aspect-ratio
+- [ ] color-converter
+- [ ] contrast-checker
+- [ ] srt-editor
+- [ ] subtitle-converter
+- [ ] teleprompter
+- [ ] reading-time
+- [ ] word-counter
+- [ ] case-converter
+- [ ] text-cleaner
+- [ ] duplicate-lines
+- [ ] sort-lines
+- [ ] slug-generator
+- [ ] json-formatter
+- [ ] csv-to-json
+- [ ] json-to-csv
+- [ ] url-encoder
+- [ ] base64
+- [ ] sha256
+- [ ] uuid-generator
+- [ ] images-to-pdf
+- [ ] text-to-file
+- [ ] translate-text
+- [ ] audio-to-wav
+- [ ] audio-trim
+- [ ] audio-volume
+- [ ] audio-speed
+- [ ] text-to-speech
+- [ ] video-frame
+- [ ] mp4-to-mp3
+- [ ] wav-to-mp3
+- [ ] m4a-to-mp3
+- [ ] mov-to-mp3
+- [ ] webm-to-mp3
+- [ ] video-downloader
+- [ ] background-remover
+- [ ] image-upscaler
+- [ ] image-generator
+- [ ] speech-to-text
+- [ ] content-writer
+- [ ] text-summarizer
+- [ ] chat
+- [ ] OAuth public access, logout, expired session, quotas/refunds, concurrent requests, provider safety and licensing.
+- [ ] Analytics consent, Search Console ownership and live deployment.

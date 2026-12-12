@@ -1,5 +1,8 @@
 # AidrAI
 
+Current status: [Technical overview](docs/TECHNICAL.md) · [QA checklist](docs/QA.md) · [Launch plan](docs/LAUNCH.md). The following historical notes may describe superseded features.
+
+
 Privacy-first browser tools for creators. Version 0.2.
 
 ## Included
