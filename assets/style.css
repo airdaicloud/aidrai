@@ -16,3 +16,47 @@ header .brand,footer .brand,footer>a[href="/"]:first-child,footer>a[href="/ar/"]
 header .brand>span,footer .brand>span{display:none!important}
 footer .brand,footer>a[href="/"]:first-child,footer>a[href="/ar/"]:first-child,footer>a[href="/fr/"]:first-child{width:120px;height:36px}
 @media(max-width:480px){header .brand{width:140px;height:44px}}
+
+/* Image Studio: original vector icon family; presentation only. */
+a[href$="/image-compressor/"] :is(.studio-mark,.tool-icon),html[data-tool="image-compressor"] .tool-head .tool-icon,
+a[href$="/image-converter/"] :is(.studio-mark,.tool-icon),html[data-tool="image-converter"] .tool-head .tool-icon,
+a[href$="/image-resizer/"] :is(.studio-mark,.tool-icon),html[data-tool="image-resizer"] .tool-head .tool-icon,
+a[href$="/thumbnail-maker/"] :is(.studio-mark,.tool-icon),html[data-tool="thumbnail-maker"] .tool-head .tool-icon,
+a[href$="/image-info/"] :is(.studio-mark,.tool-icon),html[data-tool="image-info"] .tool-head .tool-icon,
+a[href$="/aspect-ratio/"] :is(.studio-mark,.tool-icon),html[data-tool="aspect-ratio"] .tool-head .tool-icon,
+a[href$="/color-converter/"] :is(.studio-mark,.tool-icon),html[data-tool="color-converter"] .tool-head .tool-icon,
+a[href$="/contrast-checker/"] :is(.studio-mark,.tool-icon),html[data-tool="contrast-checker"] .tool-head .tool-icon{position:relative;background:radial-gradient(ellipse at 35% 15%,#1c777b66,transparent 75%),linear-gradient(145deg,#102e40,#0a1c2a);border:1px solid #237a8066;color:transparent!important;font-size:0!important;box-shadow:inset 0 1px 0 #70ffe01c,0 3px 12px #13bdbb17;transition:box-shadow .2s,transform .2s;flex-shrink:0}
+a[href$="/image-compressor/"] :is(.studio-mark,.tool-icon),html[data-tool="image-compressor"] .tool-head .tool-icon>svg,
+a[href$="/image-converter/"] :is(.studio-mark,.tool-icon),html[data-tool="image-converter"] .tool-head .tool-icon>svg,
+a[href$="/image-resizer/"] :is(.studio-mark,.tool-icon),html[data-tool="image-resizer"] .tool-head .tool-icon>svg,
+a[href$="/thumbnail-maker/"] :is(.studio-mark,.tool-icon),html[data-tool="thumbnail-maker"] .tool-head .tool-icon>svg,
+a[href$="/image-info/"] :is(.studio-mark,.tool-icon),html[data-tool="image-info"] .tool-head .tool-icon>svg,
+a[href$="/aspect-ratio/"] :is(.studio-mark,.tool-icon),html[data-tool="aspect-ratio"] .tool-head .tool-icon>svg,
+a[href$="/color-converter/"] :is(.studio-mark,.tool-icon),html[data-tool="color-converter"] .tool-head .tool-icon>svg,
+a[href$="/contrast-checker/"] :is(.studio-mark,.tool-icon),html[data-tool="contrast-checker"] .tool-head .tool-icon>svg{display:none!important}
+a[href$="/image-compressor/"] :is(.studio-mark,.tool-icon),html[data-tool="image-compressor"] .tool-head .tool-icon::after,
+a[href$="/image-converter/"] :is(.studio-mark,.tool-icon),html[data-tool="image-converter"] .tool-head .tool-icon::after,
+a[href$="/image-resizer/"] :is(.studio-mark,.tool-icon),html[data-tool="image-resizer"] .tool-head .tool-icon::after,
+a[href$="/thumbnail-maker/"] :is(.studio-mark,.tool-icon),html[data-tool="thumbnail-maker"] .tool-head .tool-icon::after,
+a[href$="/image-info/"] :is(.studio-mark,.tool-icon),html[data-tool="image-info"] .tool-head .tool-icon::after,
+a[href$="/aspect-ratio/"] :is(.studio-mark,.tool-icon),html[data-tool="aspect-ratio"] .tool-head .tool-icon::after,
+a[href$="/color-converter/"] :is(.studio-mark,.tool-icon),html[data-tool="color-converter"] .tool-head .tool-icon::after,
+a[href$="/contrast-checker/"] :is(.studio-mark,.tool-icon),html[data-tool="contrast-checker"] .tool-head .tool-icon::after{content:"";display:block;position:absolute;inset:7px;background-position:center;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 0 3px #29e3d34d);pointer-events:none}
+a[href$="/image-compressor/"] :is(.studio-mark,.tool-icon)::after,html[data-tool="image-compressor"] .tool-head .tool-icon::after{background-image:url('/assets/icons/image-compressor.svg')}
+a[href$="/image-converter/"] :is(.studio-mark,.tool-icon)::after,html[data-tool="image-converter"] .tool-head .tool-icon::after{background-image:url('/assets/icons/image-converter.svg')}
+a[href$="/image-resizer/"] :is(.studio-mark,.tool-icon)::after,html[data-tool="image-resizer"] .tool-head .tool-icon::after{background-image:url('/assets/icons/image-resizer.svg')}
+a[href$="/thumbnail-maker/"] :is(.studio-mark,.tool-icon)::after,html[data-tool="thumbnail-maker"] .tool-head .tool-icon::after{background-image:url('/assets/icons/thumbnail-maker.svg')}
+a[href$="/image-info/"] :is(.studio-mark,.tool-icon)::after,html[data-tool="image-info"] .tool-head .tool-icon::after{background-image:url('/assets/icons/image-info.svg')}
+a[href$="/aspect-ratio/"] :is(.studio-mark,.tool-icon)::after,html[data-tool="aspect-ratio"] .tool-head .tool-icon::after{background-image:url('/assets/icons/aspect-ratio.svg')}
+a[href$="/color-converter/"] :is(.studio-mark,.tool-icon)::after,html[data-tool="color-converter"] .tool-head .tool-icon::after{background-image:url('/assets/icons/color-converter.svg')}
+a[href$="/contrast-checker/"] :is(.studio-mark,.tool-icon)::after,html[data-tool="contrast-checker"] .tool-head .tool-icon::after{background-image:url('/assets/icons/contrast-checker.svg')}
+a[href$="/image-compressor/"]:hover :is(.studio-mark,.tool-icon),a[href$="/image-converter/"]:hover :is(.studio-mark,.tool-icon),a[href$="/image-resizer/"]:hover :is(.studio-mark,.tool-icon),a[href$="/thumbnail-maker/"]:hover :is(.studio-mark,.tool-icon),a[href$="/image-info/"]:hover :is(.studio-mark,.tool-icon),a[href$="/aspect-ratio/"]:hover :is(.studio-mark,.tool-icon),a[href$="/color-converter/"]:hover :is(.studio-mark,.tool-icon),a[href$="/contrast-checker/"]:hover :is(.studio-mark,.tool-icon){transform:translateY(-2px);box-shadow:0 4px 18px #17c8c64d}
+html[data-theme="light"] a[href$="/image-compressor/"] :is(.studio-mark,.tool-icon),html[data-tool="image-compressor"] .tool-head .tool-icon,html[data-theme="light"] a[href$="/image-converter/"] :is(.studio-mark,.tool-icon),html[data-tool="image-converter"] .tool-head .tool-icon,html[data-theme="light"] a[href$="/image-resizer/"] :is(.studio-mark,.tool-icon),html[data-tool="image-resizer"] .tool-head .tool-icon,html[data-theme="light"] a[href$="/thumbnail-maker/"] :is(.studio-mark,.tool-icon),html[data-tool="thumbnail-maker"] .tool-head .tool-icon,html[data-theme="light"] a[href$="/image-info/"] :is(.studio-mark,.tool-icon),html[data-tool="image-info"] .tool-head .tool-icon,html[data-theme="light"] a[href$="/aspect-ratio/"] :is(.studio-mark,.tool-icon),html[data-tool="aspect-ratio"] .tool-head .tool-icon,html[data-theme="light"] a[href$="/color-converter/"] :is(.studio-mark,.tool-icon),html[data-tool="color-converter"] .tool-head .tool-icon,html[data-theme="light"] a[href$="/contrast-checker/"] :is(.studio-mark,.tool-icon),html[data-tool="contrast-checker"] .tool-head .tool-icon{box-shadow:0 3px 8px #087b6626}
+@media(prefers-reduced-motion:reduce){a[href$="/image-compressor/"] :is(.studio-mark,.tool-icon),html[data-tool="image-compressor"] .tool-head .tool-icon,
+a[href$="/image-converter/"] :is(.studio-mark,.tool-icon),html[data-tool="image-converter"] .tool-head .tool-icon,
+a[href$="/image-resizer/"] :is(.studio-mark,.tool-icon),html[data-tool="image-resizer"] .tool-head .tool-icon,
+a[href$="/thumbnail-maker/"] :is(.studio-mark,.tool-icon),html[data-tool="thumbnail-maker"] .tool-head .tool-icon,
+a[href$="/image-info/"] :is(.studio-mark,.tool-icon),html[data-tool="image-info"] .tool-head .tool-icon,
+a[href$="/aspect-ratio/"] :is(.studio-mark,.tool-icon),html[data-tool="aspect-ratio"] .tool-head .tool-icon,
+a[href$="/color-converter/"] :is(.studio-mark,.tool-icon),html[data-tool="color-converter"] .tool-head .tool-icon,
+a[href$="/contrast-checker/"] :is(.studio-mark,.tool-icon),html[data-tool="contrast-checker"] .tool-head .tool-icon{transition:none!important;transform:none!important}}
